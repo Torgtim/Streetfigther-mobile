@@ -3,216 +3,213 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Pocket Fighter HTML5</title>
+    <title>Pocket Fighter V1</title>
     <style>
         :root {
-            --glass: rgba(255, 255, 255, 0.2);
-            --glass-border: rgba(255, 255, 255, 0.4);
-            --snes-red: #ff4136;
-            --snes-yellow: #ffdc00;
-            --snes-blue: #0074d9;
-            --snes-green: #2ecc40;
+            --glass: rgba(255, 255, 255, 0.15);
+            --glass-border: rgba(255, 255, 255, 0.3);
+            --p1-color: #0074d9;
+            --p2-color: #ff4136;
         }
 
         body, html {
-            margin: 0; padding: 0;
-            width: 100%; height: 100%;
-            overflow: hidden;
-            background: #111;
-            font-family: 'Courier New', Courier, monospace;
-            color: white;
-            user-select: none;
-            touch-action: none;
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            overflow: hidden; background: #000;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: white; touch-action: none; user-select: none;
         }
 
-        /* Skjermhåndtering */
-        .screen { display: none; width: 100%; height: 100%; position: absolute; }
-        .active { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        /* --- SKJERMER --- */
+        .screen { display: none; width: 100%; height: 100%; position: absolute; flex-direction: column; align-items: center; justify-content: center; }
+        .active { display: flex; }
 
         /* --- CHARACTER SELECT --- */
-        #char-select { background: linear-gradient(to bottom, #1a1a2e, #16213e); }
-        .char-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 100px);
-            gap: 15px;
-            margin-top: 20px;
+        #char-select { background: #1a1a2e; }
+        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 20px; }
+        .card { 
+            background: var(--glass); border: 2px solid var(--glass-border); 
+            padding: 15px; border-radius: 10px; text-align: center; font-size: 12px;
         }
-        .char-card {
-            width: 100px; height: 100px;
-            background: var(--glass);
-            border: 2px solid var(--glass-border);
-            display: flex; align-items: center; justify-content: center;
-            cursor: pointer;
-            border-radius: 8px;
-        }
-        .char-card.selected { border-color: var(--snes-yellow); box-shadow: 0 0 15px var(--snes-yellow); }
+        .card.p1-sel { border-color: var(--p1-color); box-shadow: 0 0 10px var(--p1-color); }
 
-        /* --- FIGHT SCREEN --- */
-        #fight-screen { background: #333; }
-        .stage {
-            flex-grow: 1; width: 100%;
-            position: relative;
-            background: linear-gradient(to bottom, #87CEEB 70%, #555 70%);
-        }
-
-        /* Helse-barer */
+        /* --- BATTLE SCREEN --- */
+        #battle-screen { background: linear-gradient(to bottom, #222, #444); }
+        
         .hud {
-            position: absolute; width: 100%; top: 50%; left: 0;
-            transform: translateY(-50%);
-            display: flex; justify-content: space-between; padding: 0 20px;
-            box-sizing: border-box; z-index: 10;
+            position: absolute; top: 10px; width: 100%; height: 50px;
+            display: flex; justify-content: space-around; align-items: center; z-index: 100;
         }
-        .hp-bar { width: 40%; height: 20px; background: #500; border: 2px solid white; }
-        .hp-fill { width: 100%; height: 100%; background: #f00; transition: width 0.2s; }
+        .hp-container { width: 40%; height: 15px; background: #300; border: 1px solid #fff; border-radius: 5px; overflow: hidden; }
+        .hp-fill { width: 100%; height: 100%; background: #f00; transition: width 0.3s; }
 
-        /* Kontroller */
-        .controls {
-            position: absolute; width: 100%; height: 40%;
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 20px; box-sizing: border-box;
+        .stage { position: relative; width: 100%; flex-grow: 1; overflow: hidden; border-top: 2px solid #555; border-bottom: 2px solid #555; }
+        
+        .fighter { 
+            position: absolute; bottom: 50px; width: 50px; height: 100px; 
+            border-radius: 5px; transition: transform 0.1s;
         }
-        #p1-controls { bottom: 0; }
-        #p2-controls { top: 0; transform: rotate(180deg); } /* Snudd for spiller 2 */
+        #p1-body { background: var(--p1-color); left: 10%; }
+        #p2-body { background: var(--p2-color); right: 10%; }
 
-        /* SNES Glass-knapper */
-        .d-pad {
-            display: grid;
-            grid-template-areas: ". up ." "left . right" ". down .";
-            gap: 5px;
+        /* --- KONTROLLER --- */
+        .controls { position: absolute; width: 100%; height: 35%; display: flex; justify-content: space-between; padding: 20px; box-sizing: border-box; align-items: center; }
+        #p1-ctrl { bottom: 0; }
+        #p2-ctrl { top: 0; transform: rotate(180deg); }
+
+        .d-pad { display: grid; grid-template-areas: ". u ." "l . r" ". d ."; gap: 8px; }
+        .btn { 
+            width: 55px; height: 55px; background: var(--glass); backdrop-filter: blur(8px);
+            border: 1px solid var(--glass-border); border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; font-size: 20px;
         }
-        .btn-glass {
-            width: 50px; height: 50px;
-            background: var(--glass);
-            backdrop-filter: blur(5px);
-            border: 1px solid var(--glass-border);
-            border-radius: 50%;
-            display: flex; align-items: center; justify-content: center;
-            font-weight: bold; font-size: 20px;
-            box-shadow: inset 0 0 10px rgba(255,255,255,0.2);
-        }
-        .btn-glass:active { background: rgba(255,255,255,0.4); transform: scale(0.95); }
+        .btn:active { background: rgba(255,255,255,0.4); }
 
-        .action-btns { display: flex; gap: 20px; }
-        .punch-btn { border: 2px solid var(--snes-red); }
-        .kick-btn { border: 2px solid var(--snes-blue); }
-
-        /* Ikon-erstatning (SVG i stedet for emoji) */
+        .actions { display: flex; gap: 15px; }
+        .punch { border: 2px solid #ffdc00; }
+        .kick { border: 2px solid #2ecc40; }
         svg { width: 30px; height: 30px; fill: white; }
-
-        /* Karakterer i kamp */
-        .fighter {
-            position: absolute; bottom: 30%;
-            width: 60px; height: 120px;
-            background: #ccc;
-            transition: left 0.1s;
-        }
-        #p1-fighter { left: 20%; background: blue; }
-        #p2-fighter { right: 20%; background: red; }
     </style>
 </head>
 <body>
 
     <div id="char-select" class="screen active">
-        <h1>VELG DIN FIGHTER</h1>
-        <div class="char-grid">
-            <div class="char-card" onclick="selectChar(1)">DRAGON</div>
-            <div class="char-card" onclick="selectChar(2)">CLAW</div>
-            <div class="char-card" onclick="selectChar(3)">SOLDIER</div>
-            <div class="char-card" onclick="selectChar(4)">MASK</div>
-            <div class="char-card" onclick="selectChar(5)">GIANT</div>
-            <div class="char-card" onclick="selectChar(6)">SHAMAN</div>
-        </div>
-        <p style="margin-top: 30px;">Trykk på en karakter for å starte</p>
+        <h2>PLAYER 1: VELG DIN FIGHTER</h2>
+        <div class="grid" id="char-grid"></div>
     </div>
 
-    <div id="fight-screen" class="screen">
+    <div id="battle-screen" class="screen">
         <div class="hud">
-            <div class="hp-bar"><div id="p1-hp" class="hp-fill"></div></div>
-            <div style="font-weight: bold;">VS</div>
-            <div class="hp-bar"><div id="p2-hp" class="hp-fill"></div></div>
+            <div class="hp-container"><div id="p1-hp" class="hp-fill"></div></div>
+            <div id="timer">99</div>
+            <div class="hp-container"><div id="p2-hp" class="hp-fill"></div></div>
         </div>
 
         <div class="stage">
-            <div id="p1-fighter" class="fighter"></div>
-            <div id="p2-fighter" class="fighter"></div>
+            <div id="p1-body" class="fighter"></div>
+            <div id="p2-body" class="fighter"></div>
         </div>
 
-        <div id="p2-controls" class="controls">
+        <div id="p2-ctrl" class="controls">
             <div class="d-pad">
-                <div class="btn-glass" style="grid-area: up" onpointerdown="handleInput('p2', 'U')">▲</div>
-                <div class="btn-glass" style="grid-area: left" onpointerdown="handleInput('p2', 'L')">◀</div>
-                <div class="btn-glass" style="grid-area: right" onpointerdown="handleInput('p2', 'R')">▶</div>
-                <div class="btn-glass" style="grid-area: down" onpointerdown="handleInput('p2', 'D')">▼</div>
+                <div class="btn" style="grid-area: u" onpointerdown="input('p2','U')">▲</div>
+                <div class="btn" style="grid-area: l" onpointerdown="input('p2','L')">◀</div>
+                <div class="btn" style="grid-area: r" onpointerdown="input('p2','R')">▶</div>
+                <div class="btn" style="grid-area: d" onpointerdown="input('p2','D')">▼</div>
             </div>
-            <div class="action-btns">
-                <div class="btn-glass punch-btn" onpointerdown="handleInput('p2', 'P')">
-                    <svg viewBox="0 0 24 24"><path d="M20,4H4C2.9,4,2,4.9,2,6v12c0,1.1,0.9,2,2,2h16c1.1,0,2-0.9,2-2V6C22,4.9,21.1,4,20,4z M10,13H8v-2h2V13z M13,10h-2V8h2V10z M16,13h-2v-2h2V13z"/></svg>
-                </div>
-                <div class="btn-glass kick-btn" onpointerdown="handleInput('p2', 'K')">
-                    <svg viewBox="0 0 24 24"><path d="M15,10V5c0-1.1-0.9-2-2-2h-2C9.9,3,9,3.9,9,5v5l-4,8v3h14v-3L15,10z"/></svg>
-                </div>
+            <div class="actions">
+                <div class="btn punch" onpointerdown="input('p2','P')"><svg viewBox="0 0 24 24"><path d="M20,4H4C2.9,4,2,4.9,2,6v12c0,1.1,0.9,2,2,2h16c1.1,0,2-0.9,2-2V6C22,4.9,21.1,4,20,4z M10,13H8v-2h2V13z M13,10h-2V8h2V10z M16,13h-2v-2h2V13z"/></svg></div>
+                <div class="btn kick" onpointerdown="input('p2','K')"><svg viewBox="0 0 24 24"><path d="M15,10V5c0-1.1-0.9-2-2-2h-2C9.9,3,9,3.9,9,5v5l-4,8v3h14v-3L15,10z"/></svg></div>
             </div>
         </div>
 
-        <div id="p1-controls" class="controls">
+        <div id="p1-ctrl" class="controls">
             <div class="d-pad">
-                <div class="btn-glass" style="grid-area: up" onpointerdown="handleInput('p1', 'U')">▲</div>
-                <div class="btn-glass" style="grid-area: left" onpointerdown="handleInput('p1', 'L')">◀</div>
-                <div class="btn-glass" style="grid-area: right" onpointerdown="handleInput('p1', 'R')">▶</div>
-                <div class="btn-glass" style="grid-area: down" onpointerdown="handleInput('p1', 'D')">▼</div>
+                <div class="btn" style="grid-area: u" onpointerdown="input('p1','U')">▲</div>
+                <div class="btn" style="grid-area: l" onpointerdown="input('p1','L')">◀</div>
+                <div class="btn" style="grid-area: r" onpointerdown="input('p1','R')">▶</div>
+                <div class="btn" style="grid-area: d" onpointerdown="input('p1','D')">▼</div>
             </div>
-            <div class="action-btns">
-                <div class="btn-glass punch-btn" onpointerdown="handleInput('p1', 'P')">
-                    <svg viewBox="0 0 24 24"><path d="M20,4H4C2.9,4,2,4.9,2,6v12c0,1.1,0.9,2,2,2h16c1.1,0,2-0.9,2-2V6C22,4.9,21.1,4,20,4z M10,13H8v-2h2V13z M13,10h-2V8h2V10z M16,13h-2v-2h2V13z"/></svg>
-                </div>
-                <div class="btn-glass kick-btn" onpointerdown="handleInput('p1', 'K')">
-                    <svg viewBox="0 0 24 24"><path d="M15,10V5c0-1.1-0.9-2-2-2h-2C9.9,3,9,3.9,9,5v5l-4,8v3h14v-3L15,10z"/></svg>
-                </div>
+            <div class="actions">
+                <div class="btn punch" onpointerdown="input('p1','P')"><svg viewBox="0 0 24 24"><path d="M20,4H4C2.9,4,2,4.9,2,6v12c0,1.1,0.9,2,2,2h16c1.1,0,2-0.9,2-2V6C22,4.9,21.1,4,20,4z M10,13H8v-2h2V13z M13,10h-2V8h2V10z M16,13h-2v-2h2V13z"/></svg></div>
+                <div class="btn kick" onpointerdown="input('p1','K')"><svg viewBox="0 0 24 24"><path d="M15,10V5c0-1.1-0.9-2-2-2h-2C9.9,3,9,3.9,9,5v5l-4,8v3h14v-3L15,10z"/></svg></div>
             </div>
         </div>
     </div>
 
     <script>
-        let p1Combo = [];
-        let p2Combo = [];
+        const characters = [
+            { name: "DRAGON", hp: 100, dmg: 10, speed: 15, combo: "DRP" },
+            { name: "GIANT", hp: 150, dmg: 15, speed: 8, combo: "DDP" },
+            { name: "CLAW", hp: 80, dmg: 8, speed: 22, combo: "RRP" },
+            { name: "SOLDIER", hp: 110, dmg: 12, speed: 12, combo: "RLP" },
+            { name: "MASK", hp: 90, dmg: 11, speed: 18, combo: "UUP" },
+            { name: "SHAMAN", hp: 85, dmg: 9, speed: 14, combo: "DDK" }
+        ];
 
-        function selectChar(id) {
+        let p1Char, p2Char;
+        let p1Data = { hp: 100, x: 10, combo: "" };
+        let p2Data = { hp: 100, x: 80, combo: "" };
+
+        // Opprett karakter-grid
+        const grid = document.getElementById('char-grid');
+        characters.forEach((char, index) => {
+            const div = document.createElement('div');
+            div.className = 'card';
+            div.innerHTML = `<strong>${char.name}</strong><br>HP: ${char.hp}<br>DMG: ${char.dmg}`;
+            div.onclick = () => select(index);
+            grid.appendChild(div);
+        });
+
+        function select(i) {
+            if (!p1Char) {
+                p1Char = characters[i];
+                p1Data.hp = p1Char.hp;
+                document.querySelector('h2').innerText = "PLAYER 2: VELG DIN FIGHTER";
+            } else {
+                p2Char = characters[i];
+                p2Data.hp = p2Char.hp;
+                startBattle();
+            }
+        }
+
+        function startBattle() {
             document.getElementById('char-select').classList.remove('active');
-            document.getElementById('fight-screen').classList.add('active');
-            console.log("Karakter " + id + " valgt!");
+            document.getElementById('battle-screen').classList.add('active');
+            updateUI();
         }
 
-        function handleInput(player, key) {
-            const combo = player === 'p1' ? p1Combo : p2Combo;
-            combo.push(key);
-            
-            // Behold bare de siste 4 tastetrykkene
-            if (combo.length > 4) combo.shift();
+        function input(player, key) {
+            let data = player === 'p1' ? p1Data : p2Data;
+            let char = player === 'p1' ? p1Char : p2Char;
+            let enemy = player === 'p1' ? p2Data : p1Data;
+            let fighterEl = document.getElementById(player + '-body');
 
-            // Sjekk for Hadoken (Ned, Frem, Punch)
-            const sequence = combo.join('');
-            if (sequence.includes('DRP')) {
-                triggerSpecial(player, "HADOKEN!");
-                combo.length = 0; // Nullstill
-            }
-
-            // Enkel bevegelseslogikk
-            const fighter = document.getElementById(player + '-fighter');
-            let left = parseInt(window.getComputedStyle(fighter).left);
-            
-            if (key === 'L') fighter.style.left = (left - 20) + 'px';
-            if (key === 'R') fighter.style.left = (left + 20) + 'px';
+            // Bevegelse med grensekontroll (0 til 90% av skjermbredde)
+            if (key === 'L') data.x = Math.max(0, data.x - 5);
+            if (key === 'R') data.x = Math.min(90, data.x + 5);
             if (key === 'U') {
-                fighter.style.bottom = '50%';
-                setTimeout(() => fighter.style.bottom = '30%', 300);
+                fighterEl.style.transform = "translateY(-50px)";
+                setTimeout(() => fighterEl.style.transform = "translateY(0)", 200);
             }
+
+            // Angrep (Sjekk avstand for treff)
+            if (key === 'P' || key === 'K') {
+                let dist = Math.abs(p1Data.x - p2Data.x);
+                if (dist < 15) { // Treff-radius
+                    enemy.hp -= char.dmg;
+                    showHit(player === 'p1' ? 'p2' : 'p1');
+                }
+                
+                // Combo sjekk
+                data.combo += key;
+                if (data.combo.endsWith(char.combo)) {
+                    enemy.hp -= 20; // Bonus skade for combo
+                    alert(char.name + " SPECIAL COMBO!");
+                    data.combo = "";
+                }
+            } else {
+                data.combo += key;
+            }
+
+            if (data.combo.length > 5) data.combo = data.combo.substring(1);
+            updateUI();
         }
 
-        function triggerSpecial(player, name) {
-            const fighter = document.getElementById(player + '-fighter');
-            fighter.style.boxShadow = "0 0 30px white";
-            alert(player.toUpperCase() + " brukte " + name);
-            setTimeout(() => fighter.style.boxShadow = "none", 500);
+        function showHit(target) {
+            let el = document.getElementById(target + '-body');
+            el.style.backgroundColor = "white";
+            setTimeout(() => el.style.backgroundColor = "", 100);
+        }
+
+        function updateUI() {
+            document.getElementById('p1-body').style.left = p1Data.x + "%";
+            document.getElementById('p2-body').style.left = p2Data.x + "%";
+            
+            document.getElementById('p1-hp').style.width = (p1Data.hp / p1Char.hp * 100) + "%";
+            document.getElementById('p2-hp').style.width = (p2Data.hp / p2Char.hp * 100) + "%";
+
+            if (p1Data.hp <= 0) { alert("P2 Vinner!"); location.reload(); }
+            if (p2Data.hp <= 0) { alert("P1 Vinner!"); location.reload(); }
         }
     </script>
 </body>
