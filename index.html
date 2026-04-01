@@ -1,125 +1,92 @@
 <!DOCTYPE html>
 <html lang="no">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Street Fighter Mobile Concept</title>
-    <style>
-        :root {
-            --glass: rgba(255, 255, 255, 0.2);
-            --snes-red: #ff4136; --snes-yellow: #ffdc00;
-            --snes-blue: #0074d9; --snes-green: #2ecc40;
-        }
-
-        body {
-            margin: 0; background: #222; color: white;
-            font-family: sans-serif; overflow: hidden; touch-action: none;
-        }
-
-        #game-screen {
-            height: 60vh; display: flex; align-items: center; justify-content: center;
-            flex-direction: column; background: linear-gradient(#444, #111);
-        }
-
-        #character {
-            font-size: 80px; transition: transform 0.1s;
-        }
-
-        #log { font-family: monospace; color: #0f0; margin-top: 20px; }
-
-        /* KONTROLL-OVERLAY */
-        #controls {
-            height: 40vh; display: flex; justify-content: space-between;
-            align-items: center; padding: 0 20px; background: #333;
-        }
-
-        .d-pad { display: grid; grid-template-columns: repeat(3, 50px); }
-        .btn-dir {
-            width: 50px; height: 50px; background: #555; border: 2px solid #777;
-            display: flex; align-items: center; justify-content: center; cursor: pointer;
-        }
-
-        .action-buttons { display: grid; grid-template-columns: repeat(2, 60px); gap: 10px; transform: rotate(15deg); }
-        
-        /* Glassaktige SNES knapper */
-        .btn-glass {
-            width: 60px; height: 60px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.4);
-            box-shadow: inset 0 4px 10px rgba(255,255,255,0.5), 0 5px 10px rgba(0,0,0,0.3);
-            display: flex; align-items: center; justify-content: center; font-weight: bold;
-        }
-
-        .special-btns { display: flex; flex-direction: column; gap: 10px; margin-left: 20px; }
-        .btn-icon { width: 70px; height: 70px; background: #eee; border-radius: 10px; padding: 5px; }
-        .btn-icon img { width: 100%; height: 100%; object-fit: contain; }
-
-        .active { filter: brightness(1.5); transform: scale(0.95); }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Streetfighter Prototype</title>
+<style>
+  body {
+    margin: 0;
+    background: #222;
+    overflow: hidden;
+    touch-action: none;
+  }
+  .game-area {
+    width: 100vw;
+    height: 70vh;
+    background: #444;
+    position: relative;
+  }
+  .controls {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 30vh;
+    display: flex;
+    justify-content: space-between;
+    padding: 10px;
+  }
+  .dpad, .actions {
+    display: grid;
+    gap: 10px;
+  }
+  .dpad {
+    grid-template-columns: 60px 60px 60px;
+    grid-template-rows: 60px 60px 60px;
+  }
+  .actions {
+    grid-template-columns: 80px 80px;
+    grid-template-rows: 80px;
+  }
+  button {
+    background: rgba(255,255,255,0.2);
+    border: 2px solid #aaa;
+    border-radius: 50%;
+    color: white;
+    font-size: 20px;
+    font-weight: bold;
+  }
+  .icon {
+    width: 40px;
+    height: 40px;
+    background-size: cover;
+    margin: auto;
+  }
+  .fist { background-image: url('fist.png'); }
+  .kick { background-image: url('kick.png'); }
+</style>
 </head>
 <body>
-
-<div id="game-screen">
-    <div id="character">🥋</div>
-    <div id="log">Trykk piler + punch for kombo!</div>
-</div>
-
-<div id="controls">
-    <!-- VENSTRE: D-PAD -->
-    <div class="d-pad">
-        <div></div><div class="btn-dir" onpointerdown="input('⬆️')">⬆️</div><div></div>
-        <div class="btn-dir" onpointerdown="input('⬅️')">⬅️</div><div class="btn-dir" onpointerdown="input('⬇️')">⬇️</div><div class="btn-dir" onpointerdown="input('➡️')">➡️</div>
+  <div class="game-area" id="game">
+    <!-- Her kan du tegne karakterene med canvas eller sprites -->
+  </div>
+  <div class="controls">
+    <div class="dpad">
+      <div></div><button data-action="up">⬆️</button><div></div>
+      <button data-action="left">⬅️</button><div></div><button data-action="right">➡️</button>
+      <div></div><button data-action="down">⬇️</button><div></div>
     </div>
-
-    <!-- HØYRE: SNES + PUNCH/KICK -->
-    <div style="display: flex; align-items: center;">
-        <div class="action-buttons">
-            <div class="btn-glass" style="background: var(--snes-blue)" onpointerdown="input('X')">X</div>
-            <div class="btn-glass" style="background: var(--snes-red)" onpointerdown="input('A')">A</div>
-            <div class="btn-glass" style="background: var(--snes-yellow)" onpointerdown="input('Y')">Y</div>
-            <div class="btn-glass" style="background: var(--snes-green)" onpointerdown="input('B')">B</div>
-        </div>
-        
-        <div class="special-btns">
-            <div class="btn-icon" onpointerdown="input('PUNCH')">
-                <img src="https://flaticon.com" alt="Punch">
-            </div>
-            <div class="btn-icon" onpointerdown="input('KICK')">
-                <img src="https://flaticon.com" alt="Kick">
-            </div>
-        </div>
+    <div class="actions">
+      <button data-action="punch"><div class="icon fist"></div></button>
+      <button data-action="kick"><div class="icon kick"></div></button>
     </div>
-</div>
+  </div>
 
 <script>
-    let comboBuffer = [];
-    const char = document.getElementById('character');
-    const log = document.getElementById('log');
+const game = document.getElementById('game');
 
-    function input(key) {
-        comboBuffer.push(key);
-        if (comboBuffer.length > 5) comboBuffer.shift();
+document.querySelectorAll('button').forEach(btn => {
+  btn.addEventListener('touchstart', e => {
+    const action = btn.dataset.action;
+    handleAction(action);
+  });
+});
 
-        // Enkel logikk for bevegelser
-        if (key === '⬆️') char.style.transform = 'translateY(-50px)';
-        else if (key === '⬇️') char.style.transform = 'translateY(20px)';
-        else char.style.transform = 'translateY(0)';
-
-        // Sjekk for "Hadouken" (Ned, Frem, Punch)
-        const recent = comboBuffer.slice(-3).join('');
-        if (recent === '⬇️➡️PUNCH') {
-            executeMove('🔥 HADOUKEN! 🔥');
-        } else if (key === 'PUNCH') {
-            executeMove('Punch!');
-        } else if (key === 'KICK') {
-            executeMove('Kick!');
-        }
-    }
-
-    function executeMove(name) {
-        log.innerText = "Siste trekk: " + name;
-        char.innerText = (name.includes('HADOUKEN')) ? '☄️' : '🥋';
-        setTimeout(() => { char.innerText = '🥋'; }, 500);
-    }
+function handleAction(action) {
+  console.log("Action:", action);
+  // Her kan du legge inn logikk for hopp, gå, slå, spark
+  // og skjulte kombinasjoner (f.eks. opp, opp, ned, punch = spesialmove)
+}
 </script>
-
 </body>
 </html>
