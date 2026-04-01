@@ -3,52 +3,78 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Streetfighter Prototype</title>
+<title>Streetfighter Prototype 2P</title>
 <style>
   body {
     margin: 0;
-    background: #222;
-    overflow: hidden;
+    background: #111;
+    color: white;
+    font-family: sans-serif;
     touch-action: none;
   }
-  .game-area {
+  #start-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+  }
+  .character-select {
+    display: flex;
+    gap: 15px;
+    margin-top: 20px;
+  }
+  .char {
+    width: 80px;
+    height: 80px;
+    background: #333;
+    border: 2px solid #aaa;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  #game {
+    display: none;
     width: 100vw;
     height: 70vh;
     background: #444;
     position: relative;
   }
   .controls {
-    position: absolute;
-    bottom: 0;
+    display: flex;
     width: 100%;
     height: 30vh;
-    display: flex;
-    justify-content: space-between;
-    padding: 10px;
   }
-  .dpad, .actions {
-    display: grid;
-    gap: 10px;
+  .player-controls {
+    flex: 1;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 5px;
   }
   .dpad {
-    grid-template-columns: 60px 60px 60px;
-    grid-template-rows: 60px 60px 60px;
+    display: grid;
+    grid-template-columns: 50px 50px 50px;
+    grid-template-rows: 50px 50px 50px;
+    gap: 5px;
   }
   .actions {
-    grid-template-columns: 80px 80px;
-    grid-template-rows: 80px;
+    display: grid;
+    grid-template-columns: 60px 60px;
+    gap: 10px;
   }
   button {
     background: rgba(255,255,255,0.2);
     border: 2px solid #aaa;
     border-radius: 50%;
     color: white;
-    font-size: 20px;
+    font-size: 18px;
     font-weight: bold;
   }
   .icon {
-    width: 40px;
-    height: 40px;
+    width: 30px;
+    height: 30px;
     background-size: cover;
     margin: auto;
   }
@@ -57,33 +83,72 @@
 </style>
 </head>
 <body>
-  <div class="game-area" id="game">
-    <!-- Her kan du tegne karakterene med canvas eller sprites -->
-  </div>
-  <div class="controls">
-    <div class="dpad">
-      <div></div><button data-action="up">⬆️</button><div></div>
-      <button data-action="left">⬅️</button><div></div><button data-action="right">➡️</button>
-      <div></div><button data-action="down">⬇️</button><div></div>
+  <div id="start-screen">
+    <h1>Velg karakter</h1>
+    <div class="character-select">
+      <div class="char" data-char="Ryu">Ryu</div>
+      <div class="char" data-char="Ken">Ken</div>
+      <div class="char" data-char="ChunLi">Chun‑Li</div>
+      <div class="char" data-char="Guile">Guile</div>
+      <div class="char" data-char="Blanka">Blanka</div>
     </div>
-    <div class="actions">
-      <button data-action="punch"><div class="icon fist"></div></button>
-      <button data-action="kick"><div class="icon kick"></div></button>
+    <p>Trykk på en karakter for å starte</p>
+  </div>
+
+  <div id="game">
+    <!-- Her kan du tegne karakterene -->
+  </div>
+
+  <div class="controls">
+    <!-- Player 1 -->
+    <div class="player-controls">
+      <div class="dpad">
+        <div></div><button data-p="1" data-action="up">⬆️</button><div></div>
+        <button data-p="1" data-action="left">⬅️</button><div></div><button data-p="1" data-action="right">➡️</button>
+        <div></div><button data-p="1" data-action="down">⬇️</button><div></div>
+      </div>
+      <div class="actions">
+        <button data-p="1" data-action="punch"><div class="icon fist"></div></button>
+        <button data-p="1" data-action="kick"><div class="icon kick"></div></button>
+      </div>
+    </div>
+    <!-- Player 2 -->
+    <div class="player-controls">
+      <div class="dpad">
+        <div></div><button data-p="2" data-action="up">⬆️</button><div></div>
+        <button data-p="2" data-action="left">⬅️</button><div></div><button data-p="2" data-action="right">➡️</button>
+        <div></div><button data-p="2" data-action="down">⬇️</button><div></div>
+      </div>
+      <div class="actions">
+        <button data-p="2" data-action="punch"><div class="icon fist"></div></button>
+        <button data-p="2" data-action="kick"><div class="icon kick"></div></button>
+      </div>
     </div>
   </div>
 
 <script>
+const startScreen = document.getElementById('start-screen');
 const game = document.getElementById('game');
+
+document.querySelectorAll('.char').forEach(c => {
+  c.addEventListener('click', () => {
+    const chosen = c.dataset.char;
+    console.log("Spiller valgte:", chosen);
+    startScreen.style.display = 'none';
+    game.style.display = 'block';
+  });
+});
 
 document.querySelectorAll('button').forEach(btn => {
   btn.addEventListener('touchstart', e => {
     const action = btn.dataset.action;
-    handleAction(action);
+    const player = btn.dataset.p;
+    handleAction(player, action);
   });
 });
 
-function handleAction(action) {
-  console.log("Action:", action);
+function handleAction(player, action) {
+  console.log("Player", player, "Action:", action);
   // Her kan du legge inn logikk for hopp, gå, slå, spark
   // og skjulte kombinasjoner (f.eks. opp, opp, ned, punch = spesialmove)
 }
