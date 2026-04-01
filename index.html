@@ -1,157 +1,219 @@
 <!DOCTYPE html>
 <html lang="no">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Streetfighter Prototype 2P</title>
-<style>
-  body {
-    margin: 0;
-    background: #111;
-    color: white;
-    font-family: sans-serif;
-    touch-action: none;
-  }
-  #start-screen {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    height: 100vh;
-  }
-  .character-select {
-    display: flex;
-    gap: 15px;
-    margin-top: 20px;
-  }
-  .char {
-    width: 80px;
-    height: 80px;
-    background: #333;
-    border: 2px solid #aaa;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-  }
-  #game {
-    display: none;
-    width: 100vw;
-    height: 70vh;
-    background: #444;
-    position: relative;
-  }
-  .controls {
-    display: flex;
-    width: 100%;
-    height: 30vh;
-  }
-  .player-controls {
-    flex: 1;
-    display: flex;
-    justify-content: space-around;
-    align-items: center;
-    padding: 5px;
-  }
-  .dpad {
-    display: grid;
-    grid-template-columns: 50px 50px 50px;
-    grid-template-rows: 50px 50px 50px;
-    gap: 5px;
-  }
-  .actions {
-    display: grid;
-    grid-template-columns: 60px 60px;
-    gap: 10px;
-  }
-  button {
-    background: rgba(255,255,255,0.2);
-    border: 2px solid #aaa;
-    border-radius: 50%;
-    color: white;
-    font-size: 18px;
-    font-weight: bold;
-  }
-  .icon {
-    width: 30px;
-    height: 30px;
-    background-size: cover;
-    margin: auto;
-  }
-  .fist { background-image: url('fist.png'); }
-  .kick { background-image: url('kick.png'); }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pocket Fighter HTML5</title>
+    <style>
+        :root {
+            --glass: rgba(255, 255, 255, 0.2);
+            --glass-border: rgba(255, 255, 255, 0.4);
+            --snes-red: #ff4136;
+            --snes-yellow: #ffdc00;
+            --snes-blue: #0074d9;
+            --snes-green: #2ecc40;
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            width: 100%; height: 100%;
+            overflow: hidden;
+            background: #111;
+            font-family: 'Courier New', Courier, monospace;
+            color: white;
+            user-select: none;
+            touch-action: none;
+        }
+
+        /* Skjermhåndtering */
+        .screen { display: none; width: 100%; height: 100%; position: absolute; }
+        .active { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+        /* --- CHARACTER SELECT --- */
+        #char-select { background: linear-gradient(to bottom, #1a1a2e, #16213e); }
+        .char-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 100px);
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .char-card {
+            width: 100px; height: 100px;
+            background: var(--glass);
+            border: 2px solid var(--glass-border);
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            border-radius: 8px;
+        }
+        .char-card.selected { border-color: var(--snes-yellow); box-shadow: 0 0 15px var(--snes-yellow); }
+
+        /* --- FIGHT SCREEN --- */
+        #fight-screen { background: #333; }
+        .stage {
+            flex-grow: 1; width: 100%;
+            position: relative;
+            background: linear-gradient(to bottom, #87CEEB 70%, #555 70%);
+        }
+
+        /* Helse-barer */
+        .hud {
+            position: absolute; width: 100%; top: 50%; left: 0;
+            transform: translateY(-50%);
+            display: flex; justify-content: space-between; padding: 0 20px;
+            box-sizing: border-box; z-index: 10;
+        }
+        .hp-bar { width: 40%; height: 20px; background: #500; border: 2px solid white; }
+        .hp-fill { width: 100%; height: 100%; background: #f00; transition: width 0.2s; }
+
+        /* Kontroller */
+        .controls {
+            position: absolute; width: 100%; height: 40%;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 20px; box-sizing: border-box;
+        }
+        #p1-controls { bottom: 0; }
+        #p2-controls { top: 0; transform: rotate(180deg); } /* Snudd for spiller 2 */
+
+        /* SNES Glass-knapper */
+        .d-pad {
+            display: grid;
+            grid-template-areas: ". up ." "left . right" ". down .";
+            gap: 5px;
+        }
+        .btn-glass {
+            width: 50px; height: 50px;
+            background: var(--glass);
+            backdrop-filter: blur(5px);
+            border: 1px solid var(--glass-border);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: bold; font-size: 20px;
+            box-shadow: inset 0 0 10px rgba(255,255,255,0.2);
+        }
+        .btn-glass:active { background: rgba(255,255,255,0.4); transform: scale(0.95); }
+
+        .action-btns { display: flex; gap: 20px; }
+        .punch-btn { border: 2px solid var(--snes-red); }
+        .kick-btn { border: 2px solid var(--snes-blue); }
+
+        /* Ikon-erstatning (SVG i stedet for emoji) */
+        svg { width: 30px; height: 30px; fill: white; }
+
+        /* Karakterer i kamp */
+        .fighter {
+            position: absolute; bottom: 30%;
+            width: 60px; height: 120px;
+            background: #ccc;
+            transition: left 0.1s;
+        }
+        #p1-fighter { left: 20%; background: blue; }
+        #p2-fighter { right: 20%; background: red; }
+    </style>
 </head>
 <body>
-  <div id="start-screen">
-    <h1>Velg karakter</h1>
-    <div class="character-select">
-      <div class="char" data-char="Ryu">Ryu</div>
-      <div class="char" data-char="Ken">Ken</div>
-      <div class="char" data-char="ChunLi">Chun‑Li</div>
-      <div class="char" data-char="Guile">Guile</div>
-      <div class="char" data-char="Blanka">Blanka</div>
+
+    <div id="char-select" class="screen active">
+        <h1>VELG DIN FIGHTER</h1>
+        <div class="char-grid">
+            <div class="char-card" onclick="selectChar(1)">DRAGON</div>
+            <div class="char-card" onclick="selectChar(2)">CLAW</div>
+            <div class="char-card" onclick="selectChar(3)">SOLDIER</div>
+            <div class="char-card" onclick="selectChar(4)">MASK</div>
+            <div class="char-card" onclick="selectChar(5)">GIANT</div>
+            <div class="char-card" onclick="selectChar(6)">SHAMAN</div>
+        </div>
+        <p style="margin-top: 30px;">Trykk på en karakter for å starte</p>
     </div>
-    <p>Trykk på en karakter for å starte</p>
-  </div>
 
-  <div id="game">
-    <!-- Her kan du tegne karakterene -->
-  </div>
+    <div id="fight-screen" class="screen">
+        <div class="hud">
+            <div class="hp-bar"><div id="p1-hp" class="hp-fill"></div></div>
+            <div style="font-weight: bold;">VS</div>
+            <div class="hp-bar"><div id="p2-hp" class="hp-fill"></div></div>
+        </div>
 
-  <div class="controls">
-    <!-- Player 1 -->
-    <div class="player-controls">
-      <div class="dpad">
-        <div></div><button data-p="1" data-action="up">⬆️</button><div></div>
-        <button data-p="1" data-action="left">⬅️</button><div></div><button data-p="1" data-action="right">➡️</button>
-        <div></div><button data-p="1" data-action="down">⬇️</button><div></div>
-      </div>
-      <div class="actions">
-        <button data-p="1" data-action="punch"><div class="icon fist"></div></button>
-        <button data-p="1" data-action="kick"><div class="icon kick"></div></button>
-      </div>
+        <div class="stage">
+            <div id="p1-fighter" class="fighter"></div>
+            <div id="p2-fighter" class="fighter"></div>
+        </div>
+
+        <div id="p2-controls" class="controls">
+            <div class="d-pad">
+                <div class="btn-glass" style="grid-area: up" onpointerdown="handleInput('p2', 'U')">▲</div>
+                <div class="btn-glass" style="grid-area: left" onpointerdown="handleInput('p2', 'L')">◀</div>
+                <div class="btn-glass" style="grid-area: right" onpointerdown="handleInput('p2', 'R')">▶</div>
+                <div class="btn-glass" style="grid-area: down" onpointerdown="handleInput('p2', 'D')">▼</div>
+            </div>
+            <div class="action-btns">
+                <div class="btn-glass punch-btn" onpointerdown="handleInput('p2', 'P')">
+                    <svg viewBox="0 0 24 24"><path d="M20,4H4C2.9,4,2,4.9,2,6v12c0,1.1,0.9,2,2,2h16c1.1,0,2-0.9,2-2V6C22,4.9,21.1,4,20,4z M10,13H8v-2h2V13z M13,10h-2V8h2V10z M16,13h-2v-2h2V13z"/></svg>
+                </div>
+                <div class="btn-glass kick-btn" onpointerdown="handleInput('p2', 'K')">
+                    <svg viewBox="0 0 24 24"><path d="M15,10V5c0-1.1-0.9-2-2-2h-2C9.9,3,9,3.9,9,5v5l-4,8v3h14v-3L15,10z"/></svg>
+                </div>
+            </div>
+        </div>
+
+        <div id="p1-controls" class="controls">
+            <div class="d-pad">
+                <div class="btn-glass" style="grid-area: up" onpointerdown="handleInput('p1', 'U')">▲</div>
+                <div class="btn-glass" style="grid-area: left" onpointerdown="handleInput('p1', 'L')">◀</div>
+                <div class="btn-glass" style="grid-area: right" onpointerdown="handleInput('p1', 'R')">▶</div>
+                <div class="btn-glass" style="grid-area: down" onpointerdown="handleInput('p1', 'D')">▼</div>
+            </div>
+            <div class="action-btns">
+                <div class="btn-glass punch-btn" onpointerdown="handleInput('p1', 'P')">
+                    <svg viewBox="0 0 24 24"><path d="M20,4H4C2.9,4,2,4.9,2,6v12c0,1.1,0.9,2,2,2h16c1.1,0,2-0.9,2-2V6C22,4.9,21.1,4,20,4z M10,13H8v-2h2V13z M13,10h-2V8h2V10z M16,13h-2v-2h2V13z"/></svg>
+                </div>
+                <div class="btn-glass kick-btn" onpointerdown="handleInput('p1', 'K')">
+                    <svg viewBox="0 0 24 24"><path d="M15,10V5c0-1.1-0.9-2-2-2h-2C9.9,3,9,3.9,9,5v5l-4,8v3h14v-3L15,10z"/></svg>
+                </div>
+            </div>
+        </div>
     </div>
-    <!-- Player 2 -->
-    <div class="player-controls">
-      <div class="dpad">
-        <div></div><button data-p="2" data-action="up">⬆️</button><div></div>
-        <button data-p="2" data-action="left">⬅️</button><div></div><button data-p="2" data-action="right">➡️</button>
-        <div></div><button data-p="2" data-action="down">⬇️</button><div></div>
-      </div>
-      <div class="actions">
-        <button data-p="2" data-action="punch"><div class="icon fist"></div></button>
-        <button data-p="2" data-action="kick"><div class="icon kick"></div></button>
-      </div>
-    </div>
-  </div>
 
-<script>
-const startScreen = document.getElementById('start-screen');
-const game = document.getElementById('game');
+    <script>
+        let p1Combo = [];
+        let p2Combo = [];
 
-document.querySelectorAll('.char').forEach(c => {
-  c.addEventListener('click', () => {
-    const chosen = c.dataset.char;
-    console.log("Spiller valgte:", chosen);
-    startScreen.style.display = 'none';
-    game.style.display = 'block';
-  });
-});
+        function selectChar(id) {
+            document.getElementById('char-select').classList.remove('active');
+            document.getElementById('fight-screen').classList.add('active');
+            console.log("Karakter " + id + " valgt!");
+        }
 
-document.querySelectorAll('button').forEach(btn => {
-  btn.addEventListener('touchstart', e => {
-    const action = btn.dataset.action;
-    const player = btn.dataset.p;
-    handleAction(player, action);
-  });
-});
+        function handleInput(player, key) {
+            const combo = player === 'p1' ? p1Combo : p2Combo;
+            combo.push(key);
+            
+            // Behold bare de siste 4 tastetrykkene
+            if (combo.length > 4) combo.shift();
 
-function handleAction(player, action) {
-  console.log("Player", player, "Action:", action);
-  // Her kan du legge inn logikk for hopp, gå, slå, spark
-  // og skjulte kombinasjoner (f.eks. opp, opp, ned, punch = spesialmove)
-}
-</script>
+            // Sjekk for Hadoken (Ned, Frem, Punch)
+            const sequence = combo.join('');
+            if (sequence.includes('DRP')) {
+                triggerSpecial(player, "HADOKEN!");
+                combo.length = 0; // Nullstill
+            }
+
+            // Enkel bevegelseslogikk
+            const fighter = document.getElementById(player + '-fighter');
+            let left = parseInt(window.getComputedStyle(fighter).left);
+            
+            if (key === 'L') fighter.style.left = (left - 20) + 'px';
+            if (key === 'R') fighter.style.left = (left + 20) + 'px';
+            if (key === 'U') {
+                fighter.style.bottom = '50%';
+                setTimeout(() => fighter.style.bottom = '30%', 300);
+            }
+        }
+
+        function triggerSpecial(player, name) {
+            const fighter = document.getElementById(player + '-fighter');
+            fighter.style.boxShadow = "0 0 30px white";
+            alert(player.toUpperCase() + " brukte " + name);
+            setTimeout(() => fighter.style.boxShadow = "none", 500);
+        }
+    </script>
 </body>
 </html>
